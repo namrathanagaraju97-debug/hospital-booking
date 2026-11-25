@@ -1,0 +1,18 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()  # reads the .env file
+
+
+class Config:
+    SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-key")
+    DB_HOST = os.getenv("DB_HOST", "localhost")
+    DB_PORT = int(os.getenv("DB_PORT", 3306))
+    DB_USER = os.getenv("DB_USER", "hospital_user")
+    DB_PASSWORD = os.getenv("DB_PASSWORD", "")
+    DB_NAME = os.getenv("DB_NAME", "hospital_db")
+
+    # Session cookie safety
+    SESSION_COOKIE_HTTPONLY = True      # JavaScript cannot read the cookie
+    SESSION_COOKIE_SAMESITE = "Lax"     # blocks most cross-site request attacks
+    PERMANENT_SESSION_LIFETIME = 1800   # auto logout after 30 minutes

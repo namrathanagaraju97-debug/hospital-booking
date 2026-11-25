@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Book your doctor appointment online</h1>
+  <p>No queues. No phone calls. Just 3 easy steps.</p>
+  <ol class="steps">
+    <li><strong>1.</strong> Choose a doctor</li>
+    <li><strong>2.</strong> Pick a date and time</li>
+    <li><strong>3.</strong> Get your confirmation</li>
+  </ol>
+  <a class="btn btn-large" href="{{ url_for('auth.register') }}">Create an account</a>
+</section>
+{% endblock %}

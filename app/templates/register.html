@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card form-card">
+  <h1>Create your account</h1>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="name">Full name</label>
+    <input id="name" name="name" type="text" value="{{ name or '' }}" required>
+
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" value="{{ email or '' }}" required>
+
+    <label for="mobile">Mobile number (10 digits)</label>
+    <input id="mobile" name="mobile" type="tel" maxlength="10" value="{{ mobile or '' }}" required>
+
+    <label for="password">Password (at least 8 characters)</label>
+    <input id="password" name="password" type="password" required>
+
+    <label for="confirm">Confirm password</label>
+    <input id="confirm" name="confirm" type="password" required>
+
+    <button class="btn btn-large" type="submit">Register</button>
+  </form>
+  <p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}

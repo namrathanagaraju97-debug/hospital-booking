@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareWell Hospital - Appointment Booking</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="emergency-bar">
+    ⚠ This website is NOT for emergencies. In an emergency call <strong>108</strong> or go to the nearest hospital.
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}">🏥 CareWell Hospital</a>
+    <nav>
+      <a href="{{ url_for('main.index') }}">Home</a>
+      {% if session.get('role') == 'patient' %}
+        <a href="{{ url_for('auth.dashboard') }}">My Account</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline">Logout</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Login</a>
+        <a class="btn" href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% if error_page %}
+      <div class="card"><h1>Oops</h1><p>{{ error_page }}</p>
+      <a class="btn" href="{{ url_for('main.index') }}">Go to Home</a></div>
+    {% else %}
+      {% block content %}{% endblock %}
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    <p>Privacy notice: we collect only the details needed to book your appointment and never share them publicly.</p>
+    <p>© 2026 CareWell Hospital (student project)</p>
+  </footer>
+</body>
+</html>
