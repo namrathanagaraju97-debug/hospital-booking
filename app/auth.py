@@ -1,4 +1,5 @@
 import re
+from datetime import date
 from functools import wraps
 
 from flask import (Blueprint, flash, redirect, render_template,
@@ -6,6 +7,7 @@ from flask import (Blueprint, flash, redirect, render_template,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import get_db
+from .slots import _label as time_label
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -113,4 +115,29 @@ def logout():
 @auth_bp.route("/dashboard")
 @login_required("patient")
 def dashboard():
-    return render_template("dashboard.html")
+    cur = get_db().cursor(dictionary=True)
+    cur.execute(
+        "SELECT a.booking_id, a.appointment_date, a.appointment_time, "
+        "a.status, d.name AS doctor_name, d.specialization, "
+        "dep.name AS department "
+        "FROM appointments a "
+        "JOIN doctors d ON d.id = a.doctor_id "
+        "JOIN departments dep ON dep.id = d.department_id "
+        "WHERE a.patient_id = %s "
+        "ORDER BY a.appointment_date, a.appointment_time",
+        (session["user_id"],))
+    rows = cur.fetchall()
+    cur.close()
+
+    today = date.today()
+    upcoming, history = [], []
+    for r in rows:
+        r["time_label"] = time_label(r["appointment_time"])
+        if (r["appointment_date"] >= today
+                and r["status"] in ("pending", "confirmed")):
+            upcoming.append(r)
+        else:
+            history.append(r)
+    history.reverse()          # newest first
+
+    return render_template("dashboard.html", upcoming=upcoming, history=history)

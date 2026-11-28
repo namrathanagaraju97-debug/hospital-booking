@@ -1,7 +1,47 @@
 {% extends "base.html" %}
 {% block content %}
+
+{% macro appt_card(a, can_cancel=false) %}
+<article class="card appt">
+  <div class="appt-head">
+    <strong>{{ a.doctor_name }}</strong>
+    <span class="status status-{{ a.status }}">{{ a.status|capitalize }}</span>
+  </div>
+  <p>{{ a.specialization }} · {{ a.department }}</p>
+  <p>📅 {{ a.appointment_date.strftime('%d %B %Y (%A)') }} at <strong>{{ a.time_label }}</strong></p>
+  <p>Booking ID: <strong>{{ a.booking_id }}</strong></p>
+  {% if can_cancel %}
+    <div class="appt-actions">
+      <a class="btn" href="{{ url_for('booking.reschedule', booking_id=a.booking_id) }}">Reschedule</a>
+      <a class="btn btn-outline" href="{{ url_for('booking.cancel', booking_id=a.booking_id) }}">Cancel appointment</a>
+    </div>
+  {% endif %}
+</article>
+{% endmacro %}
+
 <div class="card">
   <h1>Hello, {{ session['name'] }} 👋</h1>
-  <p>Your account is ready. Doctor search and booking arrive in the next phases.</p>
+  <p><a class="btn" href="{{ url_for('doctors.doctor_list') }}">Book a new appointment</a></p>
+  <p class="hint"><strong>Pending</strong> = waiting for the doctor to confirm.
+     <strong>Confirmed</strong> = the doctor has accepted.</p>
 </div>
+
+<h2>Upcoming appointments</h2>
+{% if upcoming %}
+  <div class="appt-list">
+    {% for a in upcoming %}{{ appt_card(a, true) }}{% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p>You have no upcoming appointments.</p></div>
+{% endif %}
+
+<h2>Appointment history</h2>
+{% if history %}
+  <div class="appt-list">
+    {% for a in history %}{{ appt_card(a) }}{% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p>No past appointments yet.</p></div>
+{% endif %}
+
 {% endblock %}

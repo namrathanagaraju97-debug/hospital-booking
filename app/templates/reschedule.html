@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('auth.dashboard') }}">← Back to my appointments</a></p>
+
+<div class="card">
+  <h1>Reschedule appointment</h1>
+  <p>Current booking with <strong>{{ a.doctor_name }}</strong> ({{ a.specialization }}):</p>
+  <p>📅 {{ a.appointment_date.strftime('%d %B %Y (%A)') }} at <strong>{{ a.time_label }}</strong>
+     · Booking ID <strong>{{ a.booking_id }}</strong></p>
+
+  <h2>Choose a new date</h2>
+  <form method="get" class="slot-form">
+    <label for="date">New date</label>
+    <input id="date" name="date" type="date" value="{{ chosen }}"
+           min="{{ min_date }}" max="{{ max_date }}" required>
+    <button class="btn" type="submit">Show time slots</button>
+  </form>
+
+  {% if chosen %}
+    {% if slots %}
+      <p>Click a green time to move your appointment to <strong>{{ chosen }}</strong>:</p>
+      <div class="slot-grid">
+        {% for s in slots %}
+          {% if s.booked %}
+            <span class="slot slot-booked">{{ s.label }} (booked)</span>
+          {% else %}
+            <form method="post" class="slot-form-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="date" value="{{ chosen }}">
+              <input type="hidden" name="time" value="{{ s.value }}">
+              <button type="submit" class="slot slot-free slot-btn">{{ s.label }}</button>
+            </form>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <p class="hint">After rescheduling, the doctor must confirm the new time again, so the status goes back to Pending.</p>
+    {% else %}
+      <div class="alert alert-warning">{{ slot_message or "No time slots are left on this date." }}</div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

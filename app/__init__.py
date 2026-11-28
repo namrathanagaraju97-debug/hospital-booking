@@ -17,9 +17,12 @@ def create_app():
     from .main import main_bp
     from .auth import auth_bp
     from .doctors import doctors_bp
+    from .booking import booking_bp
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(doctors_bp)
+    app.register_blueprint(booking_bp)
+    
     @app.errorhandler(404)
     def not_found(e):
         return render_template("base.html", error_page="Page not found."), 404

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card form-card">
+  <h1>Cancel this appointment?</h1>
+  <p><strong>{{ a.doctor_name }}</strong> ({{ a.specialization }})</p>
+  <p>📅 {{ a.appointment_date.strftime('%d %B %Y (%A)') }} at <strong>{{ a.time_label }}</strong></p>
+  <p>Booking ID: <strong>{{ a.booking_id }}</strong></p>
+  <p>This cannot be undone. The time slot will become free for other patients.</p>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-danger btn-large" type="submit">Yes, cancel my appointment</button>
+  </form>
+  <a class="btn btn-outline btn-large btn-link" href="{{ url_for('auth.dashboard') }}">No, keep my appointment</a>
+</div>
+{% endblock %}

@@ -1,8 +1,9 @@
-from datetime import date
+from datetime import date, timedelta
 
-from flask import Blueprint, abort,render_template, request
+from flask import Blueprint, abort, render_template, request
 
 from .db import get_db
+from .slots import MAX_DAYS_AHEAD, get_slots
 
 doctors_bp = Blueprint("doctors", __name__)
 
@@ -102,4 +103,19 @@ def doctor_profile(doctor_id):
 
     # One entry per weekday: (day name, list of timings, empty = closed)
     week = [(label, by_day.get(int(num), [])) for num, label in DAYS]
-    return render_template("doctor_profile.html", doctor=doctor, week=week)
+    # Time slots for a date the visitor picked (optional)
+    chosen = request.args.get("date", "").strip()
+    slots, slot_message = [], ""
+    if chosen:
+        try:
+            slots, slot_message = get_slots(
+                get_db(), doctor_id, date.fromisoformat(chosen))
+        except ValueError:
+            slot_message = "Please choose a valid date."
+
+    today = date.today()
+    return render_template(
+        "doctor_profile.html", doctor=doctor, week=week,
+        slots=slots, slot_message=slot_message, chosen=chosen,
+        min_date=today.isoformat(),
+        max_date=(today + timedelta(days=MAX_DAYS_AHEAD)).isoformat())

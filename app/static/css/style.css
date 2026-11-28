@@ -55,3 +55,19 @@ input:focus, select:focus, .btn:focus { outline: 3px solid #f2b705; outline-offs
 .timings { width: 100%; border-collapse: collapse; }
 .timings th, .timings td { text-align: left; padding: 10px; border-bottom: 1px solid #dde6ec; }
 .timings th { background: #e3f1f8; }
+.slot-form-inline { margin: 0; }
+.slot-btn { cursor: pointer; font-size: 1rem; font-family: inherit; }
+.slot-btn:hover { background: #c9ebd5; }
+.appt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.appt p { margin: 6px 0; }
+.appt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 1.15rem; }
+.status { padding: 3px 12px; border-radius: 20px; font-size: 14px; font-weight: 700; }
+.status-pending { background: #fff4d6; color: #7a5a00; }
+.status-confirmed { background: #e1f4e8; color: var(--success); }
+.status-completed { background: #e3f1f8; color: var(--primary-dark); }
+.status-cancelled, .status-rejected { background: #fde8e7; color: var(--danger); }
+.hint { font-size: 15px; color: #55656f; }
+.btn-danger { background: var(--danger); }
+.btn-danger:hover { background: #8c1d18; }
+.btn-link { text-align: center; }
+.appt-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
