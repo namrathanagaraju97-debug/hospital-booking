@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('doctors.doctor_list') }}">← Back to all doctors</a></p>
+
+<div class="card">
+  <h1>{{ doctor.name }}</h1>
+  <p class="tag">{{ doctor.department }}</p>
+  <p><strong>{{ doctor.specialization }}</strong></p>
+  <p>Qualification: {{ doctor.qualification }}</p>
+  <p>Experience: {{ doctor.experience_years }} years</p>
+  <p class="fee">Consultation fee: ₹{{ doctor.consultation_fee|int }}</p>
+
+  {% if doctor.bio %}
+    <h2>About the doctor</h2>
+    <p>{{ doctor.bio }}</p>
+  {% endif %}
+
+  <h2>Weekly timings</h2>
+  <div class="table-wrap">
+    <table class="timings">
+      <tr><th>Day</th><th>Timings</th></tr>
+      {% for day, slots in week %}
+      <tr>
+        <td>{{ day }}</td>
+        <td>{% if slots %}{{ slots|join(", ") }}{% else %}<em>Closed</em>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

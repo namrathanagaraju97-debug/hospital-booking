@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Find a Doctor</h1>
+
+<form method="get" class="card filter-form">
+  <div class="filter-grid">
+    <div>
+      <label for="q">Doctor name, specialization or department</label>
+      <input id="q" name="q" type="text" value="{{ q }}" placeholder="e.g. heart, Dr. Anitha">
+    </div>
+    <div>
+      <label for="department">Department</label>
+      <select id="department" name="department">
+        <option value="">All departments</option>
+        {% for d in departments %}
+          <option value="{{ d.id }}" {% if dept == d.id|string %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="max_fee">Maximum fee (₹)</label>
+      <select id="max_fee" name="max_fee">
+        <option value="">Any fee</option>
+        {% for f in [300, 500, 700, 1000] %}
+          <option value="{{ f }}" {% if max_fee == f|string %}selected{% endif %}>Up to ₹{{ f }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="avail">Availability</label>
+      <select id="avail" name="avail">
+        <option value="">Any day</option>
+        <option value="today" {% if avail == 'today' %}selected{% endif %}>Available today</option>
+        {% for num, label in days %}
+          <option value="{{ num }}" {% if avail == num %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <button class="btn" type="submit">Search</button>
+  <a class="btn btn-outline" href="{{ url_for('doctors.doctor_list') }}">Clear</a>
+</form>
+
+<p><strong>{{ doctors|length }}</strong> doctor(s) found</p>
+
+{% if doctors %}
+<div class="doctor-grid">
+  {% for d in doctors %}
+  <article class="card doctor-card">
+    <h2><a href="{{ url_for('doctors.doctor_profile', doctor_id=d.id) }}">{{ d.name }}</a></h2>
+    <p class="tag">{{ d.department }}</p>
+    <p><strong>{{ d.specialization }}</strong></p>
+    <p>{{ d.qualification }}</p>
+    <p>Experience: {{ d.experience_years }} years</p>
+    <a class="btn btn-outline" href="{{ url_for('doctors.doctor_profile', doctor_id=d.id) }}">View profile</a>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><p>No doctors match your search. Try clearing the filters.</p></div>
+{% endif %}
+{% endblock %}

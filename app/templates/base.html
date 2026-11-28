@@ -14,7 +14,7 @@
   <header class="site-header">
     <a class="brand" href="{{ url_for('main.index') }}">🏥 CareWell Hospital</a>
     <nav>
-      <a href="{{ url_for('main.index') }}">Home</a>
+     <a href="{{ url_for('doctors.doctor_list') }}">Find Doctors</a>
       {% if session.get('role') == 'patient' %}
         <a href="{{ url_for('auth.dashboard') }}">My Account</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
