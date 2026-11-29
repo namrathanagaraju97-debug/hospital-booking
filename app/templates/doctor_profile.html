@@ -51,12 +51,12 @@
               <button type="submit" class="slot slot-free slot-btn">{{ s.label }}</button>
             </form>
           {% else %}
-            <span class="slot slot-free">{{ s.label }}</span>
+            <a class="slot slot-free" href="{{ url_for('booking.guest_book', doctor_id=doctor.id, date=chosen, time=s.value) }}">{{ s.label }}</a>
           {% endif %}
         {% endfor %}
       </div>
       {% if session.get('role') != 'patient' %}
-        <p><a href="{{ url_for('auth.login') }}">Log in</a> or <a href="{{ url_for('auth.register') }}">register</a> to book a slot.</p>
+        <p>Click a green time to book. No account needed. You can also <a href="{{ url_for('auth.login') }}">log in</a> to manage all your bookings in one place.</p>
       {% else %}
         <p>Click a green time to book it.</p>
       {% endif %}

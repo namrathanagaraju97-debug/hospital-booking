@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card form-card">
+  <h1>Appointment requested ✔</h1>
+  <p class="big-id">{{ a.booking_id }}</p>
+  <p><strong>Please save this booking ID.</strong> You will need it, with your mobile number, to view or cancel the appointment.</p>
+
+  <p><strong>{{ a.doctor_name }}</strong> ({{ a.specialization }}, {{ a.department }})</p>
+  <p>📅 {{ a.appointment_date.strftime('%d %B %Y (%A)') }} at <strong>{{ a.time_label }}</strong></p>
+  {% if a.guest_name %}<p>Patient: {{ a.guest_name }}</p>{% endif %}
+  <p>Status: <span class="status status-{{ a.status }}">{{ a.status|capitalize }}</span>
+     (waiting for the doctor's confirmation)</p>
+
+  <a class="btn btn-large" href="{{ url_for('main.index') }}">Back to home</a>
+</div>
+{% endblock %}

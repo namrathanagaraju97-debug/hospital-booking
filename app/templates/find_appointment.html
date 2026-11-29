@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card form-card">
+  <h1>Find my appointment</h1>
+  <p>Enter your booking ID and the mobile number used for the booking. We will then ask for a one-time code.</p>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="booking_id">Booking ID (like CW-ABC234)</label>
+    <input id="booking_id" name="booking_id" type="text" value="{{ booking_id or '' }}" required>
+
+    <label for="mobile">Mobile number (10 digits)</label>
+    <input id="mobile" name="mobile" type="tel" maxlength="10" value="{{ mobile or '' }}" required>
+
+    <button class="btn btn-large" type="submit">Continue</button>
+  </form>
+</div>
+{% endblock %}

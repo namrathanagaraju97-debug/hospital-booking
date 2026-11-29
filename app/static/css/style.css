@@ -71,3 +71,6 @@ input:focus, select:focus, .btn:focus { outline: 3px solid #f2b705; outline-offs
 .btn-danger:hover { background: #8c1d18; }
 .btn-link { text-align: center; }
 .appt-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+a.slot { text-decoration: none; }
+a.slot-free:hover { background: #c9ebd5; }
+.big-id { font-size: 2rem; font-weight: 800; letter-spacing: 2px; color: var(--primary); background: #e3f1f8; text-align: center; padding: 12px; border-radius: 10px; }

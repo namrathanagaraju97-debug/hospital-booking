@@ -15,6 +15,7 @@
     <a class="brand" href="{{ url_for('main.index') }}">🏥 CareWell Hospital</a>
     <nav>
      <a href="{{ url_for('doctors.doctor_list') }}">Find Doctors</a>
+     <a href="{{ url_for('guest.find_appointment') }}">Find My Appointment</a>
       {% if session.get('role') == 'patient' %}
         <a href="{{ url_for('auth.dashboard') }}">My Account</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">

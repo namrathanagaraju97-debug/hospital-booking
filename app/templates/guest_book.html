@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card form-card">
+  <h1>Book without an account</h1>
+  <p>You are booking:</p>
+  <p><strong>{{ doctor.name }}</strong> ({{ doctor.specialization }})<br>
+     📅 {{ the_date.strftime('%d %B %Y (%A)') }} at <strong>{{ when_label }}</strong></p>
+
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+    <input type="hidden" name="date" value="{{ the_date.isoformat() }}">
+    <input type="hidden" name="time" value="{{ hhmm }}">
+
+    <label for="name">Patient's full name</label>
+    <input id="name" name="name" type="text" value="{{ form.get('name', '') }}" required>
+
+    <label for="mobile">Mobile number (10 digits)</label>
+    <input id="mobile" name="mobile" type="tel" maxlength="10" value="{{ form.get('mobile', '') }}" required>
+
+    <label for="email">Email (optional, for reminders)</label>
+    <input id="email" name="email" type="email" value="{{ form.get('email', '') }}">
+
+    <label for="reason">Reason for visit (optional)</label>
+    <input id="reason" name="reason" type="text" maxlength="255" value="{{ form.get('reason', '') }}">
+
+    <button class="btn btn-large" type="submit">Confirm booking</button>
+  </form>
+
+  <p class="hint">We keep only what is needed for your appointment. You will need your booking ID and this mobile number to view or cancel it later.</p>
+  <p><a href="{{ back }}">← Choose a different time</a></p>
+</div>
+{% endblock %}

@@ -11,6 +11,6 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="btn btn-danger btn-large" type="submit">Yes, cancel my appointment</button>
   </form>
-  <a class="btn btn-outline btn-large btn-link" href="{{ url_for('auth.dashboard') }}">No, keep my appointment</a>
+ <a class="btn btn-outline btn-large btn-link" href="{{ keep_url or url_for('auth.dashboard') }}">No, keep my appointment</a>
 </div>
 {% endblock %}

@@ -1,3 +1,4 @@
+import re
 import secrets
 from datetime import date, datetime, timedelta
 
@@ -199,3 +200,134 @@ def reschedule(booking_id):
         "reschedule.html", a=appt, slots=slots, slot_message=slot_message,
         chosen=chosen, min_date=today.isoformat(),
         max_date=(today + timedelta(days=MAX_DAYS_AHEAD)).isoformat())
+
+MOBILE_RE = re.compile(r"^[6-9]\d{9}$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _slot_is_free(db, doctor_id, the_date, hhmm):
+    slots, _ = get_slots(db, doctor_id, the_date)
+    return any(s["value"] == hhmm and not s["booked"] for s in slots)
+
+
+def _insert_guest_appointment(db, doctor_id, the_date, hhmm,
+                              name, mobile, email, reason):
+    """Save a guest booking. Returns (booking_id, None) on success or
+    (None, error_message) if it failed."""
+    for _attempt in range(3):
+        booking_id = new_booking_id()
+        cur = db.cursor()
+        try:
+            cur.execute(
+                "INSERT INTO appointments (booking_id, patient_id, "
+                "guest_name, guest_mobile, guest_email, doctor_id, "
+                "appointment_date, appointment_time, reason, status) "
+                "VALUES (%s, NULL, %s, %s, %s, %s, %s, %s, %s, 'pending')",
+                (booking_id, name, mobile, email or None, doctor_id,
+                 the_date, hhmm + ":00", reason or None))
+            db.commit()
+        except errors.IntegrityError as e:
+            db.rollback()
+            cur.close()
+            if "uq_no_double_booking" in str(e):
+                return None, ("Sorry, this slot was just booked by someone "
+                              "else. Please choose another time.")
+            continue            # booking ID clash (very rare): new ID
+        except errors.Error:
+            db.rollback()
+            cur.close()
+            return None, "We could not save your booking. Please try again."
+        cur.close()
+        return booking_id, None
+    return None, "We could not save your booking. Please try again."
+
+
+@booking_bp.route("/guest/book", methods=["GET", "POST"])
+def guest_book():
+    if session.get("role"):          # logged-in users use the normal booking
+        flash("You are logged in. Please book from the doctor's page.", "info")
+        return redirect(url_for("doctors.doctor_list"))
+
+    source = request.form if request.method == "POST" else request.args
+    try:
+        doctor_id = int(source.get("doctor_id", ""))
+        the_date = date.fromisoformat(source.get("date", ""))
+        hhmm = source.get("time", "")
+        when = datetime.strptime(hhmm, "%H:%M")
+    except ValueError:
+        flash("Invalid booking request. Please choose a slot again.", "danger")
+        return redirect(url_for("doctors.doctor_list"))
+
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+    cur.execute("SELECT id, name, specialization FROM doctors "
+                "WHERE id = %s AND is_active = 1", (doctor_id,))
+    doctor = cur.fetchone()
+    cur.close()
+    if doctor is None:
+        abort(404)
+
+    back = url_for("doctors.doctor_profile", doctor_id=doctor_id,
+                   date=the_date.isoformat())
+    if not _slot_is_free(db, doctor_id, the_date, hhmm):
+        flash("Sorry, that time slot is not available. "
+              "Please choose another.", "danger")
+        return redirect(back)
+
+    page = dict(doctor=doctor, the_date=the_date, hhmm=hhmm, back=back,
+                when_label=when.strftime("%I:%M %p").lstrip("0"))
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        mobile = request.form.get("mobile", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        reason = request.form.get("reason", "").strip()[:255]
+
+        problems = []
+        if len(name) < 2 or len(name) > 100:
+            problems.append("Please enter the patient's full name.")
+        if not MOBILE_RE.match(mobile):
+            problems.append("Enter a valid 10-digit mobile number.")
+        if email and not EMAIL_RE.match(email):
+            problems.append("Please enter a valid email address or leave it empty.")
+        if problems:
+            for p in problems:
+                flash(p, "danger")
+            return render_template("guest_book.html", form=request.form, **page)
+
+        booking_id, error = _insert_guest_appointment(
+            db, doctor_id, the_date, hhmm, name, mobile, email, reason)
+        if error:
+            flash(error, "danger")
+            return redirect(back)
+
+        session["last_booking"] = booking_id      # lets this browser see it
+        return redirect(url_for("booking.confirmation"))
+
+    return render_template("guest_book.html", form={}, **page)
+
+
+@booking_bp.route("/booking/confirmation")
+def confirmation():
+    """Shows the booking this browser has just made (and nothing else)."""
+    booking_id = session.get("last_booking")
+    if not booking_id:
+        flash("No recent booking to show.", "info")
+        return redirect(url_for("main.index"))
+
+    cur = get_db().cursor(dictionary=True)
+    cur.execute(
+        "SELECT a.booking_id, a.appointment_date, a.appointment_time, "
+        "a.status, a.guest_name, d.name AS doctor_name, "
+        "d.specialization, dep.name AS department "
+        "FROM appointments a "
+        "JOIN doctors d ON d.id = a.doctor_id "
+        "JOIN departments dep ON dep.id = d.department_id "
+        "WHERE a.booking_id = %s", (booking_id,))
+    row = cur.fetchone()
+    cur.close()
+    if row is None:
+        return redirect(url_for("main.index"))
+
+    row["time_label"] = time_label(row["appointment_time"])
+    return render_template("confirmation.html", a=row)
