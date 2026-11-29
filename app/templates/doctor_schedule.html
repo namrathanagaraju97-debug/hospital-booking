@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('doctor_portal.dashboard') }}">← Back to dashboard</a></p>
+<h1>My schedule</h1>
+
+<div class="card">
+  <h2>Weekly working hours</h2>
+  {% if windows %}
+  <div class="table-wrap">
+    <table class="timings">
+      <tr><th>Day</th><th>From</th><th>To</th><th>Slot length</th><th>Action</th></tr>
+      {% for w in windows %}
+      <tr>
+        <td>{{ w.day_name }}</td>
+        <td>{{ w.start_label }}</td>
+        <td>{{ w.end_label }}</td>
+        <td>{{ w.slot_minutes }} min</td>
+        <td>
+          <form method="post" action="{{ url_for('doctor_portal.delete_hours', window_id=w.id) }}"
+                onsubmit="return confirm('Remove these working hours?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-small btn-danger">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}
+    <p>You have no working hours yet, so patients cannot book you.</p>
+  {% endif %}
+
+  <h3>Add working hours</h3>
+  <form method="post" action="{{ url_for('doctor_portal.add_hours') }}" class="slot-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="day">Day</label>
+    <select id="day" name="day" required>
+      {% for num, label in days %}<option value="{{ num }}">{{ label }}</option>{% endfor %}
+    </select>
+
+    <label for="start">From</label>
+    <input id="start" name="start" type="time" required>
+
+    <label for="end">To</label>
+    <input id="end" name="end" type="time" required>
+
+    <label for="slot">Slot length</label>
+    <select id="slot" name="slot" required>
+      {% for m in slot_choices %}<option value="{{ m }}" {% if m == 20 %}selected{% endif %}>{{ m }} minutes</option>{% endfor %}
+    </select>
+
+    <button class="btn" type="submit">Add working hours</button>
+  </form>
+</div>
+
+<div class="card" style="margin-top:20px;">
+  <h2>Holidays and leave</h2>
+  {% if leaves %}
+  <div class="table-wrap">
+    <table class="timings">
+      <tr><th>Date</th><th>Reason</th><th>Action</th></tr>
+      {% for l in leaves %}
+      <tr>
+        <td>{{ l.leave_date.strftime('%d %B %Y (%A)') }}</td>
+        <td>{{ l.reason or '-' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('doctor_portal.delete_leave', leave_id=l.id) }}"
+                onsubmit="return confirm('Unblock this date?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-small btn-outline">Unblock</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}
+    <p>No blocked dates.</p>
+  {% endif %}
+
+  <h3>Block a date</h3>
+  <form method="post" action="{{ url_for('doctor_portal.add_leave') }}" class="slot-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="leave_date">Date</label>
+    <input id="leave_date" name="leave_date" type="date" min="{{ today.isoformat() }}" required>
+
+    <label for="reason">Reason (optional)</label>
+    <input id="reason" name="reason" type="text" maxlength="150">
+
+    <button class="btn" type="submit">Block this date</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('doctor_portal.dashboard') }}">← Back to dashboard</a></p>
+<h1>My profile</h1>
+
+<div class="card form-card" style="margin:0 0 20px;">
+  <h2>Profile details</h2>
+  <p class="hint">Patients see these details on your public profile.</p>
+  <form method="post" action="{{ url_for('doctor_portal.profile') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="email">Email (cannot be changed)</label>
+    <input id="email" type="email" value="{{ d['email'] }}" disabled>
+
+    <label for="name">Full name</label>
+    <input id="name" name="name" type="text" value="{{ d['name'] }}" required>
+
+    <label for="specialization">Specialization</label>
+    <input id="specialization" name="specialization" type="text" value="{{ d['specialization'] }}" required>
+
+    <label for="qualification">Qualification</label>
+    <input id="qualification" name="qualification" type="text" value="{{ d['qualification'] }}" required>
+
+    <label for="experience_years">Experience (years)</label>
+    <input id="experience_years" name="experience_years" type="number" min="0" max="70" step="1" value="{{ d['experience_years'] }}" required>
+
+    <label for="consultation_fee">Consultation fee (₹)</label>
+    <input id="consultation_fee" name="consultation_fee" type="number" min="0" max="10000" step="1" value="{{ d['consultation_fee'] }}" required>
+
+    <label for="bio">About you (optional)</label>
+    <textarea id="bio" name="bio" rows="4" maxlength="1000">{{ d['bio'] or '' }}</textarea>
+
+    <button class="btn btn-large" type="submit">Save profile</button>
+  </form>
+</div>
+
+<div class="card form-card" style="margin:0 0 20px;">
+  <h2>Change password</h2>
+  <form method="post" action="{{ url_for('doctor_portal.change_password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="current">Current password</label>
+    <input id="current" name="current" type="password" required>
+
+    <label for="new">New password (at least 8 characters)</label>
+    <input id="new" name="new" type="password" required>
+
+    <label for="confirm">Confirm new password</label>
+    <input id="confirm" name="confirm" type="password" required>
+
+    <button class="btn btn-large" type="submit">Change password</button>
+  </form>
+</div>
+{% endblock %}

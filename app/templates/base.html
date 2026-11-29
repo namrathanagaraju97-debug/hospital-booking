@@ -22,7 +22,14 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-outline">Logout</button>
         </form>
+      {% elif session.get('role') == 'doctor' %}
+        <a href="{{ url_for('doctor_portal.dashboard') }}">Doctor Dashboard</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline">Logout</button>
+        </form>
       {% else %}
+        <a href="{{ url_for('doctor_portal.login') }}">For Doctors</a>
         <a href="{{ url_for('auth.login') }}">Login</a>
         <a class="btn" href="{{ url_for('auth.register') }}">Register</a>
       {% endif %}

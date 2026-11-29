@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% macro action_form(a, action, label, css, ask) %}
+<form method="post" action="{{ url_for('doctor_portal.update_appointment', booking_id=a.booking_id, action=action) }}"
+      {% if ask %}onsubmit="return confirm('{{ ask }}');"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-small {{ css }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro appt_table(rows, show_date, can_complete) %}
+<div class="table-wrap">
+  <table class="timings">
+    <tr>
+      {% if show_date %}<th>Date</th>{% endif %}
+      <th>Time</th><th>Patient</th><th>Mobile</th><th>Reason</th><th>Status</th><th>Booking ID</th><th>Action</th>
+    </tr>
+    {% for a in rows %}
+    <tr>
+      {% if show_date %}<td>{{ a.appointment_date.strftime('%d %b %Y (%a)') }}</td>{% endif %}
+      <td>{{ a.time_label }}</td>
+      <td>{{ a.patient_name }}</td>
+      <td>{{ a.patient_mobile }}</td>
+      <td>{{ a.reason or '-' }}</td>
+      <td><span class="status status-{{ a.status }}">{{ a.status|capitalize }}</span></td>
+      <td>{{ a.booking_id }}</td>
+      <td>
+        {% if a.status == 'pending' %}
+          <div class="row-actions">
+            {{ action_form(a, 'accept', 'Accept', '', '') }}
+            {{ action_form(a, 'reject', 'Reject', 'btn-danger', 'Reject this appointment? The patient will see it as rejected.') }}
+          </div>
+        {% elif a.status == 'confirmed' and can_complete %}
+          {{ action_form(a, 'complete', 'Mark completed', '', '') }}
+        {% else %}
+          -
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endmacro %}
+
+<div class="card">
+  <h1>{{ session['name'] }}</h1>
+  <p>
+    <a class="btn btn-outline" href="{{ url_for('doctor_portal.schedule') }}">Manage working hours and leave</a>
+    <a class="btn btn-outline" href="{{ url_for('doctor_portal.profile') }}">Edit my profile</a>
+  </p>
+  <p>Today is {{ today.strftime('%A, %d %B %Y') }}.
+     Today: <strong>{{ todays|length }}</strong> appointment(s) ·
+     Upcoming: <strong>{{ upcoming|length }}</strong></p>
+</div>
+
+<h2>Today's appointments</h2>
+{% if todays %}
+  <div class="card">{{ appt_table(todays, false, true) }}</div>
+{% else %}
+  <div class="card"><p>No appointments today.</p></div>
+{% endif %}
+
+<h2>Upcoming appointments</h2>
+{% if upcoming %}
+  <div class="card">{{ appt_table(upcoming, true, false) }}</div>
+{% else %}
+  <div class="card"><p>No upcoming appointments.</p></div>
+{% endif %}
+
+{% endblock %}

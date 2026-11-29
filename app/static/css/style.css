@@ -74,3 +74,8 @@ input:focus, select:focus, .btn:focus { outline: 3px solid #f2b705; outline-offs
 a.slot { text-decoration: none; }
 a.slot-free:hover { background: #c9ebd5; }
 .big-id { font-size: 2rem; font-weight: 800; letter-spacing: 2px; color: var(--primary); background: #e3f1f8; text-align: center; padding: 12px; border-radius: 10px; }
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.row-actions form, td form { margin: 0; }
+.btn-small { padding: 6px 12px; font-size: 0.9rem; }
+textarea { width: 100%; padding: 12px; font-size: 1rem; font-family: inherit; border: 1px solid #9bb0bd; border-radius: 8px; }
+input:disabled { background: #eef2f5; color: #55656f; }
