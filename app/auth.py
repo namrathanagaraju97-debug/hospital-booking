@@ -14,7 +14,6 @@ auth_bp = Blueprint("auth", __name__)
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MOBILE_RE = re.compile(r"^[6-9]\d{9}$")   # Indian 10-digit mobile number
 
-
 def login_required(role):
     """Only allow users with the given role ('patient', 'doctor' or 'admin')."""
     def decorator(view):
@@ -23,10 +22,22 @@ def login_required(role):
             if session.get("role") != role:
                 flash("Please log in to continue.", "warning")
                 return redirect(url_for("auth.login"))
+
+            if role == "patient":      # has the admin disabled this account?
+                cur = get_db().cursor()
+                cur.execute("SELECT is_active FROM patients WHERE id = %s",
+                            (session.get("user_id"),))
+                row = cur.fetchone()
+                cur.close()
+                if row is None or not row[0]:
+                    session.clear()
+                    flash("Your account has been disabled. Please contact "
+                          "the hospital.", "danger")
+                    return redirect(url_for("auth.login"))
+
             return view(*args, **kwargs)
         return wrapped
     return decorator
-
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():

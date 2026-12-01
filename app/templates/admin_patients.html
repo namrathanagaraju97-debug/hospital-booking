@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('admin.dashboard') }}">← Back to dashboard</a></p>
+<h1>Registered patients</h1>
+
+<form method="get" class="card filter-form">
+  <label for="q">Search by name, email or mobile number</label>
+  <input id="q" name="q" type="text" value="{{ q }}">
+  <p>
+    <button class="btn" type="submit">Search</button>
+    <a class="btn btn-outline" href="{{ url_for('admin.patients') }}">Clear</a>
+  </p>
+</form>
+
+<p><strong>{{ patients|length }}</strong> patient(s) found</p>
+
+{% if patients %}
+<div class="card">
+  <div class="table-wrap">
+    <table class="timings">
+      <tr>
+        <th>Name</th><th>Email</th><th>Mobile</th><th>Registered</th>
+        <th>Appointments</th><th>Status</th><th>Action</th>
+      </tr>
+      {% for p in patients %}
+      <tr>
+        <td>{{ p.name }}</td>
+        <td>{{ p.email }}</td>
+        <td>{{ p.mobile }}</td>
+        <td>{{ p.created_at.strftime('%d %b %Y') }}</td>
+        <td>{{ p.appt_count }}</td>
+        <td>
+          {% if p.is_active %}<span class="status status-confirmed">Active</span>
+          {% else %}<span class="status status-cancelled">Disabled</span>{% endif %}
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('admin.toggle_patient', patient_id=p.id) }}"
+                onsubmit="return confirm('Change the status of this account?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-small {% if p.is_active %}btn-danger{% else %}btn-outline{% endif %}">
+              {{ 'Disable' if p.is_active else 'Enable' }}
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% else %}
+  <div class="card"><p>No patients found.</p></div>
+{% endif %}
+{% endblock %}

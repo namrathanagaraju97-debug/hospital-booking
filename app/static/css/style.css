@@ -79,3 +79,10 @@ a.slot-free:hover { background: #c9ebd5; }
 .btn-small { padding: 6px 12px; font-size: 0.9rem; }
 textarea { width: 100%; padding: 12px; font-size: 1rem; font-family: inherit; border: 1px solid #9bb0bd; border-radius: 8px; }
 input:disabled { background: #eef2f5; color: #55656f; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); text-align: center; }
+.stat .num { font-size: 2.2rem; font-weight: 800; color: var(--primary); }
+.stat .label { color: #55656f; }
+.bar-track { background: #e3f1f8; border-radius: 6px; height: 16px; min-width: 120px; }
+.bar { background: var(--primary); height: 16px; border-radius: 6px; }
+@media print { .emergency-bar, .site-header, .site-footer, .filter-form, .btn { display: none !important; } }

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('admin.doctors') }}">← Back to doctors</a></p>
+<div class="card form-card">
+  <h1>{% if mode == 'new' %}Add a new doctor{% else %}Edit doctor{% endif %}</h1>
+
+  <form method="post" novalidate
+        action="{% if mode == 'new' %}{{ url_for('admin.new_doctor') }}{% else %}{{ url_for('admin.edit_doctor', doctor_id=doctor_id) }}{% endif %}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="name">Full name (for example Dr. Priya Menon)</label>
+    <input id="name" name="name" type="text" value="{{ d.get('name', '') }}" required>
+
+    <label for="email">Email (the doctor logs in with this)</label>
+    <input id="email" name="email" type="email" value="{{ d.get('email', '') }}" required>
+
+    <label for="department_id">Department</label>
+    <select id="department_id" name="department_id" required>
+      <option value="">Choose a department</option>
+      {% for dep in departments %}
+        <option value="{{ dep.id }}" {% if d.get('department_id')|string == dep.id|string %}selected{% endif %}>{{ dep.name }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="specialization">Specialization</label>
+    <input id="specialization" name="specialization" type="text" value="{{ d.get('specialization', '') }}" required>
+
+    <label for="qualification">Qualification</label>
+    <input id="qualification" name="qualification" type="text" value="{{ d.get('qualification', '') }}" required>
+
+    <label for="experience_years">Experience (years)</label>
+    <input id="experience_years" name="experience_years" type="number" min="0" max="70" step="1" value="{{ d.get('experience_years', '') }}" required>
+
+    <label for="consultation_fee">Consultation fee (₹)</label>
+    <input id="consultation_fee" name="consultation_fee" type="number" min="0" max="10000" step="1" value="{{ d.get('consultation_fee', '') }}" required>
+
+    <label for="bio">About the doctor (optional)</label>
+    <textarea id="bio" name="bio" rows="3" maxlength="1000">{{ d.get('bio') or '' }}</textarea>
+
+    {% if mode == 'new' %}
+      <label for="password">Starting password (at least 8 characters)</label>
+      <input id="password" name="password" type="password" required>
+
+      <label><input type="checkbox" name="default_hours" value="1" checked style="width:auto;">
+        Add default working hours (Monday to Saturday, 9:30 AM to 1:00 PM)</label>
+    {% else %}
+      <label for="password">New password (leave empty to keep the current one)</label>
+      <input id="password" name="password" type="password">
+    {% endif %}
+
+    <button class="btn btn-large" type="submit">{% if mode == 'new' %}Add doctor{% else %}Save changes{% endif %}</button>
+  </form>
+</div>
+{% endblock %}

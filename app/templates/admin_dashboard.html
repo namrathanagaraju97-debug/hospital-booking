@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Administrator dashboard</h1>
+  <p>Welcome, {{ session['name'] }}. Today is {{ today.strftime('%A, %d %B %Y') }}.</p>
+  <div class="appt-actions">
+    <a class="btn" href="{{ url_for('admin.doctors') }}">Manage doctors</a>
+    <a class="btn" href="{{ url_for('admin.departments') }}">Manage departments</a>
+    <a class="btn" href="{{ url_for('admin.patients') }}">View patients</a>
+    <a class="btn" href="{{ url_for('admin.appointments') }}">All appointments</a>
+    <a class="btn" href="{{ url_for('admin.reports') }}">Reports</a>
+  </div>
+</div>
+
+<h2>Summary</h2>
+<div class="stat-grid">
+  <div class="stat"><div class="num">{{ s.patients }}</div><div class="label">Registered patients</div></div>
+  <div class="stat"><div class="num">{{ s.doctors }}</div><div class="label">Active doctors</div></div>
+  <div class="stat"><div class="num">{{ s.departments }}</div><div class="label">Departments</div></div>
+  <div class="stat"><div class="num">{{ s.today_count }}</div><div class="label">Appointments today</div></div>
+  <div class="stat"><div class="num">{{ s.pending_count }}</div><div class="label">Pending requests</div></div>
+  <div class="stat"><div class="num">{{ s.total }}</div><div class="label">All appointments</div></div>
+</div>
+{% endblock %}

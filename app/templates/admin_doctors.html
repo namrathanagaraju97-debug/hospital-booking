@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('admin.dashboard') }}">← Back to dashboard</a></p>
+<h1>Doctors</h1>
+<p><a class="btn" href="{{ url_for('admin.new_doctor') }}">+ Add a new doctor</a></p>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="timings">
+      <tr>
+        <th>Name</th><th>Department</th><th>Specialization</th>
+        <th>Email</th><th>Fee</th><th>Status</th><th>Actions</th>
+      </tr>
+      {% for d in doctors %}
+      <tr>
+        <td>{{ d.name }}</td>
+        <td>{{ d.department }}</td>
+        <td>{{ d.specialization }}</td>
+        <td>{{ d.email }}</td>
+        <td>₹{{ d.consultation_fee|int }}</td>
+        <td>
+          {% if d.is_active %}<span class="status status-confirmed">Active</span>
+          {% else %}<span class="status status-cancelled">Inactive</span>{% endif %}
+        </td>
+        <td>
+          <div class="row-actions">
+            <a class="btn btn-small btn-outline" href="{{ url_for('admin.edit_doctor', doctor_id=d.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('admin.toggle_doctor', doctor_id=d.id) }}"
+                  onsubmit="return confirm('Change the status of this doctor?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-small btn-outline">{{ 'Deactivate' if d.is_active else 'Activate' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.delete_doctor', doctor_id=d.id) }}"
+                  onsubmit="return confirm('Delete this doctor profile permanently?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-small btn-danger">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

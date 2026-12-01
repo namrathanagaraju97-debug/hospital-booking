@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('admin.dashboard') }}">← Back to dashboard</a></p>
+<h1>All appointments</h1>
+
+<form method="get" class="card filter-form">
+  <div class="filter-grid">
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All statuses</option>
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="date">Date</label>
+      <input id="date" name="date" type="date" value="{{ the_date }}">
+    </div>
+    <div>
+      <label for="q">Booking ID, name or mobile</label>
+      <input id="q" name="q" type="text" value="{{ q }}">
+    </div>
+  </div>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn btn-outline" href="{{ url_for('admin.appointments') }}">Clear</a>
+</form>
+
+<p><strong>{{ rows|length }}</strong> appointment(s) shown (newest first, up to 200)</p>
+
+{% if rows %}
+<div class="card">
+  <div class="table-wrap">
+    <table class="timings">
+      <tr>
+        <th>Booking ID</th><th>Date</th><th>Time</th><th>Doctor</th>
+        <th>Patient</th><th>Mobile</th><th>Status</th><th>Actions</th>
+      </tr>
+      {% for a in rows %}
+      <tr>
+        <td>{{ a.booking_id }}</td>
+        <td>{{ a.appointment_date.strftime('%d %b %Y') }}</td>
+        <td>{{ a.time_label }}</td>
+        <td>{{ a.doctor_name }}</td>
+        <td>{{ a.patient_name }}{% if a.is_guest %} <em>(guest)</em>{% endif %}</td>
+        <td>{{ a.patient_mobile }}</td>
+        <td><span class="status status-{{ a.status }}">{{ a.status|capitalize }}</span></td>
+        <td>
+          {% if a.status == 'pending' or a.status == 'confirmed' %}
+          <div class="row-actions">
+            {% if a.status == 'pending' %}
+            <form method="post" action="{{ url_for('admin.update_appointment', booking_id=a.booking_id, action='approve') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-small">Approve</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.update_appointment', booking_id=a.booking_id, action='reject') }}"
+                  onsubmit="return confirm('Reject this appointment?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-small btn-outline">Reject</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('admin.update_appointment', booking_id=a.booking_id, action='cancel') }}"
+                  onsubmit="return confirm('Cancel this appointment?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-small btn-danger">Cancel</button>
+            </form>
+          </div>
+          {% else %}-{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% else %}
+  <div class="card"><p>No appointments match your filters.</p></div>
+{% endif %}
+{% endblock %}

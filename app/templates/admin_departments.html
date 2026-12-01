@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('admin.dashboard') }}">← Back to dashboard</a></p>
+<h1>Departments</h1>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="timings">
+      <tr><th>Name</th><th>Description</th><th>Doctors</th><th>Actions</th></tr>
+      {% for d in departments %}
+      <tr>
+        <td>{{ d.name }}</td>
+        <td>{{ d.description or '-' }}</td>
+        <td>{{ d.doctor_count }}</td>
+        <td>
+          <div class="row-actions">
+            <a class="btn btn-small btn-outline" href="{{ url_for('admin.edit_department', dep_id=d.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('admin.delete_department', dep_id=d.id) }}"
+                  onsubmit="return confirm('Delete this department?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-small btn-danger">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="card form-card" style="margin: 20px 0;">
+  <h2>Add a department</h2>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="name">Department name</label>
+    <input id="name" name="name" type="text" required>
+
+    <label for="description">Short description (optional)</label>
+    <input id="description" name="description" type="text" maxlength="255">
+
+    <button class="btn btn-large" type="submit">Add department</button>
+  </form>
+</div>
+{% endblock %}
