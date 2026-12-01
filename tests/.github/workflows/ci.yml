@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpass
+          MYSQL_DATABASE: hospital_db
+          MYSQL_USER: hospital_user
+          MYSQL_PASSWORD: Hospital@123
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -prootpass"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      SECRET_KEY: ci-test-secret-key
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: hospital_user
+      DB_PASSWORD: Hospital@123
+      DB_NAME: hospital_db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Load the database schema
+        run: mysql -h 127.0.0.1 -uroot -prootpass < schema.sql
+      - name: Run automated tests
+        run: python -m pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Docker image
+        run: docker build -t hospital-booking:ci .
