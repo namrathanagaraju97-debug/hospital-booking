@@ -152,3 +152,61 @@ def dashboard():
     history.reverse()          # newest first
 
     return render_template("dashboard.html", upcoming=upcoming, history=history)
+@auth_bp.route("/profile", methods=["GET", "POST"])
+@login_required("patient")
+def profile():
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        mobile = request.form.get("mobile", "").strip()
+        dob = request.form.get("date_of_birth", "").strip() or None
+        gender = request.form.get("gender", "").strip() or None
+        language = request.form.get("language", "en").strip()
+
+        errors = []
+
+        if len(name) < 2 or len(name) > 100:
+            errors.append("Please enter a valid full name.")
+
+        if not MOBILE_RE.match(mobile):
+            errors.append("Enter a valid 10-digit mobile number.")
+
+        if gender not in ("male", "female", "other", None):
+            errors.append("Please select a valid gender.")
+
+        if language not in ("en", "kn", "hi"):
+            errors.append("Please select a valid language.")
+
+        if dob:
+            try:
+                date.fromisoformat(dob)
+            except ValueError:
+                errors.append("Please enter a valid date of birth.")
+
+        if errors:
+            for error in errors:
+                flash(error, "danger")
+        else:
+            cur.execute(
+                "UPDATE patients SET name=%s, mobile=%s, "
+                "date_of_birth=%s, gender=%s, language=%s "
+                "WHERE id=%s",
+                (name, mobile, dob, gender, language, session["user_id"])
+            )
+            db.commit()
+            session["name"] = name
+            flash("Your profile has been updated successfully.", "success")
+            cur.close()
+            return redirect(url_for("auth.profile"))
+
+    cur.execute(
+        "SELECT name, email, mobile, date_of_birth, gender, language "
+        "FROM patients WHERE id=%s",
+        (session["user_id"],)
+    )
+    patient = cur.fetchone()
+    cur.close()
+
+    return render_template("profile.html", patient=patient)

@@ -8,6 +8,12 @@
     <li><strong>2.</strong> Pick a date and time</li>
     <li><strong>3.</strong> Get your confirmation</li>
   </ol>
-  <a class="btn btn-large" href="{{ url_for('auth.register') }}">Create an account</a>
+  <a class="btn btn-large" href="{{ url_for('doctors.doctor_list') }}">Find a doctor and book</a>
+  <a class="btn btn-large btn-outline" href="{{ url_for('auth.register') }}">Create an account</a>
+</section>
+
+<section>
+  <h2 class="center">Log in</h2>
+  {% include "login_cards.html" %}
 </section>
 {% endblock %}

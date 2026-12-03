@@ -1,25 +1,25 @@
 # CareWell Hospital – Hospital Appointment Booking System
 
-A web-based hospital appointment booking system developed using Python Flask and MySQL.
+## 1. Project Overview
 
-## About the Project
+CareWell Hospital is a web-based hospital appointment booking system developed using Python Flask and MySQL. It allows patients to search for doctors, view available appointment slots and book appointments online.
 
-CareWell Hospital helps patients find doctors, view available appointment slots and book appointments online. Doctors can manage their appointments and schedules, while administrators can manage hospital information.
+The system provides separate modules for patients, doctors and administrators to manage hospital appointment activities efficiently.
 
-## Technologies Used
+## 2. Technologies Used
 
-- Python
+- Python 3.11
 - Flask
 - MySQL
-- HTML
-- CSS
+- HTML5
+- CSS3
 - JavaScript
-- Bootstrap (if used in the project)
 - Git and GitHub
 - Docker
 - GitHub Actions
+- Pytest
 
-## Main Features
+## 3. Main Features
 
 ### Patient Module
 - Patient registration and login
@@ -28,11 +28,13 @@ CareWell Hospital helps patients find doctors, view available appointment slots 
 - Book appointments
 - Guest appointment booking
 - View, cancel and reschedule appointments
+- Edit patient profile
+- QR code appointment receipts
+- Senior Mode interface
 
 ### Doctor Module
-- Doctor login
-- Doctor dashboard
-- View appointments
+- Doctor login and dashboard
+- View and manage appointments
 - Accept or reject appointments
 - Mark appointments as completed
 - Manage working hours and leave dates
@@ -40,135 +42,103 @@ CareWell Hospital helps patients find doctors, view available appointment slots 
 
 ### Admin Module
 - Admin login and dashboard
-- Manage doctors
-- Manage departments
+- Manage doctors and departments
 - View registered patients
 - Enable or disable patient accounts
-- Reports and statistics
+- View reports and statistics
 
-### Security
+### Security Features
 - Password hashing
 - Role-based access control
 - Form validation
 - CSRF protection
-- SQL injection protection
-- XSS protection
+- Parameterized database queries
 - Guest appointment verification
 
-## Project Structure
+## 4. Installation and Setup
 
-```text
-hospital-booking/
-├── app/
-│   ├── templates/
-│   ├── static/
-│   ├── auth.py
-│   ├── booking.py
-│   ├── doctors.py
-│   ├── doctor_portal.py
-│   ├── admin.py
-│   └── ...
-├── tests/
-├── run.py
-├── requirements.txt
-├── requirements-dev.txt
-├── Dockerfile
-├── docker-compose.yml
-└── README.md
-```
-
-## Installation and Setup
-
-### 1. Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/namrathanagaraju97-debug/hospital-booking.git
 cd hospital-booking
 ```
 
-### 2. Create a virtual environment
+### Create and activate virtual environment
 
 ```bash
 python -m venv venv
-```
-
-Activate it on Windows:
-
-```bash
 venv\Scripts\activate
 ```
 
-### 3. Install dependencies
+### Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-For development and testing:
+For testing:
 
 ```bash
 pip install -r requirements-dev.txt
 ```
 
-### 4. Configure the database
+### Configure MySQL
 
 - Install and start MySQL.
 - Create the `hospital_db` database.
-- Configure the database connection using your local environment variables.
-- Import the project's database schema.
-- Follow the database setup instructions in the project configuration.
+- Configure database connection variables.
+- Import the database structure from `schema.sql`.
 
-Never commit your `.env` file or database passwords to GitHub.
+Do not upload database passwords or `.env` files to GitHub.
 
-### 5. Run the application
+### Run the application
 
 ```bash
 python run.py
 ```
 
-Open the application in your browser:
+Open:
 
-```text
-http://127.0.0.1:5000
-```
+`http://127.0.0.1:5000`
 
-## Running Tests
+## 5. Running Automated Tests
 
 ```bash
 python -m pytest -v
 ```
 
-## Docker
+The current local test result is 9 passed.
 
-To build and start the application using Docker Compose:
+## 6. Docker
+
+Build and run the application and MySQL database using:
 
 ```bash
 docker compose up --build
 ```
 
-## Continuous Integration
+## 7. Continuous Integration
 
-The project includes a GitHub Actions workflow to run automated tests and build the Docker image.
+GitHub Actions is configured to:
+- Install project dependencies.
+- Start a MySQL service.
+- Load the database schema.
+- Run automated tests.
+- Build the Docker image.
 
-## Future Enhancements
+## 8. Project Status
 
-- Senior-friendly interface
-- Patient profile editing
-- Appointment receipts with QR codes
+The main patient, doctor and administrator workflows have been implemented. Automated tests have passed locally. Docker execution, GitHub Actions verification, hosted database configuration and public deployment are pending verification.
+
+## 9. Future Enhancements
+
 - Hospital location and directions
 - Voice-based doctor search
-- English, Kannada and Hindi language support
+- Multilingual support
 - Email appointment reminders
-- Cloud deployment
+- Public cloud deployment
 
-## Project Status
-
-The core patient, doctor and admin workflows have been developed. Additional features and deployment are in progress.
-
-## Author
-
-CareWell Hospital Appointment Booking System
-
-## License
+## 10. License
 
 This project is developed for educational purposes.

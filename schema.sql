@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS appointments (
          NOT NULL DEFAULT 'pending',
   reason VARCHAR(255) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  reminder_sent TINYINT(1) NOT NULL DEFAULT 0,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   active_slot TINYINT GENERATED ALWAYS AS
      (IF(status IN ('cancelled','rejected'), NULL, 1)) STORED,

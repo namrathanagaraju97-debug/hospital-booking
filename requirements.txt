@@ -2,3 +2,5 @@ Flask==3.0.3
 mysql-connector-python==9.0.0
 Flask-WTF==1.2.1
 python-dotenv==1.0.1
+qrcode[pil]==8.2
+Flask-Mail==0.10.0

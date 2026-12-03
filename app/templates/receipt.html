@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card receipt">
+    <h1>CareWell Hospital</h1>
+    <h2>Appointment Receipt</h2>
+
+    <hr>
+
+    <p><strong>Booking ID:</strong> {{ a.booking_id }}</p>
+    <p><strong>Patient Name:</strong> {{ a.patient_name }}</p>
+    <p><strong>Doctor:</strong> {{ a.doctor_name }}</p>
+    <p><strong>Specialization:</strong> {{ a.specialization }}</p>
+    <p><strong>Department:</strong> {{ a.department }}</p>
+    <p><strong>Appointment Date:</strong> {{ a.appointment_date.strftime('%d %B %Y (%A)') }}</p>
+    <p><strong>Appointment Time:</strong> {{ a.time_label }}</p>
+    <p><strong>Status:</strong> {{ a.status|capitalize }}</p>
+
+    <div class="qr-section">
+        <h3>Appointment QR Code</h3>
+        <img
+            src="data:image/png;base64,{{ qr_image }}"
+            alt="Appointment QR Code"
+            width="180"
+            height="180"
+        >
+        <p>Keep this QR code with your appointment details.</p>
+    </div>
+
+    <div class="receipt-actions">
+        <button type="button" class="btn" onclick="window.print()">
+            Print Receipt
+        </button>
+
+        <a class="btn btn-outline" href="{{ url_for('auth.dashboard') }}">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+.receipt {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 30px;
+}
+
+.receipt h1,
+.receipt h2 {
+    text-align: center;
+}
+
+.qr-section {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.qr-section img {
+    display: block;
+    margin: 15px auto;
+}
+
+.receipt-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+@media print {
+    .site-header,
+    .site-footer,
+    .emergency-bar,
+    .receipt-actions {
+        display: none !important;
+    }
+
+    .receipt {
+        max-width: none;
+        margin: 0;
+        box-shadow: none;
+        border: none;
+    }
+}
+</style>
+
+{% endblock %}

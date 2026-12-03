@@ -1,3 +1,4 @@
+from flask_mail import Mail
 from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect
 
@@ -5,6 +6,7 @@ from config import Config
 from . import db
 
 csrf = CSRFProtect()
+mail = Mail()
 
 
 def create_app():
@@ -13,6 +15,7 @@ def create_app():
 
     csrf.init_app(app)   # every POST form must carry a CSRF token
     db.init_app(app)
+    mail.init_app(app)
 
     from .main import main_bp
     from .auth import auth_bp

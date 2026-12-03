@@ -10,6 +10,11 @@
   <p>{{ a.specialization }} · {{ a.department }}</p>
   <p>📅 {{ a.appointment_date.strftime('%d %B %Y (%A)') }} at <strong>{{ a.time_label }}</strong></p>
   <p>Booking ID: <strong>{{ a.booking_id }}</strong></p>
+  <p>
+    <a class="btn btn-outline" href="{{ url_for('booking.receipt', booking_id=a.booking_id) }}">
+        View / Print Receipt
+    </a>
+</p>
   {% if can_cancel %}
     <div class="appt-actions">
       <a class="btn" href="{{ url_for('booking.reschedule', booking_id=a.booking_id) }}">Reschedule</a>
@@ -21,9 +26,21 @@
 
 <div class="card">
   <h1>Hello, {{ session['name'] }} 👋</h1>
-  <p><a class="btn" href="{{ url_for('doctors.doctor_list') }}">Book a new appointment</a></p>
-  <p class="hint"><strong>Pending</strong> = waiting for the doctor to confirm.
-     <strong>Confirmed</strong> = the doctor has accepted.</p>
+
+  <p>
+    <a class="btn" href="{{ url_for('doctors.doctor_list') }}">
+      Book a new appointment
+    </a>
+
+    <a class="btn btn-outline" href="{{ url_for('auth.profile') }}">
+      Edit My Profile
+    </a>
+  </p>
+
+  <p class="hint">
+    <strong>Pending</strong> = waiting for the doctor to confirm.
+    <strong>Confirmed</strong> = the doctor has accepted.
+  </p>
 </div>
 
 <h2>Upcoming appointments</h2>

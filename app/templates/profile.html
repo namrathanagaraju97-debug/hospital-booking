@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h1>Edit Patient Profile</h1>
+  <p>Update your personal information below.</p>
+
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="name">Full Name</label>
+    <input type="text" id="name" name="name"
+           value="{{ patient.name }}" maxlength="100" required>
+
+    <label for="email">Email Address</label>
+    <input type="email" id="email" value="{{ patient.email }}"
+           disabled>
+    <p class="hint">Email address cannot be changed here.</p>
+
+    <label for="mobile">Mobile Number</label>
+    <input type="tel" id="mobile" name="mobile"
+           value="{{ patient.mobile }}" pattern="[6-9][0-9]{9}"
+           maxlength="10" required>
+
+    <label for="date_of_birth">Date of Birth</label>
+    <input type="date" id="date_of_birth" name="date_of_birth"
+           value="{{ patient.date_of_birth.isoformat() if patient.date_of_birth else '' }}">
+
+    <label for="gender">Gender</label>
+    <select id="gender" name="gender">
+      <option value="">Prefer not to say</option>
+      <option value="male" {% if patient.gender == 'male' %}selected{% endif %}>Male</option>
+      <option value="female" {% if patient.gender == 'female' %}selected{% endif %}>Female</option>
+      <option value="other" {% if patient.gender == 'other' %}selected{% endif %}>Other</option>
+    </select>
+
+    <label for="language">Preferred Language</label>
+    <select id="language" name="language">
+      <option value="en" {% if patient.language == 'en' %}selected{% endif %}>English</option>
+      <option value="kn" {% if patient.language == 'kn' %}selected{% endif %}>Kannada</option>
+      <option value="hi" {% if patient.language == 'hi' %}selected{% endif %}>Hindi</option>
+    </select>
+
+    <br><br>
+    <button type="submit" class="btn">Save Profile</button>
+    <a href="{{ url_for('auth.dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+  </form>
+</div>
+
+{% endblock %}

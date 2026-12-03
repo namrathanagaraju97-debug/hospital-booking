@@ -1,6 +1,10 @@
 import re
 import secrets
+import base64
+from io import BytesIO
 from datetime import date, datetime, timedelta
+
+import qrcode
 
 from flask import (Blueprint, abort, flash, redirect, render_template,request, session, url_for)
 from mysql.connector import errors
@@ -331,3 +335,47 @@ def confirmation():
 
     row["time_label"] = time_label(row["appointment_time"])
     return render_template("confirmation.html", a=row)
+@booking_bp.route("/receipt/<booking_id>")
+@login_required("patient")
+def receipt(booking_id):
+    cur = get_db().cursor(dictionary=True)
+
+    cur.execute(
+        "SELECT a.booking_id, a.appointment_date, a.appointment_time, "
+        "a.status, p.name AS patient_name, d.name AS doctor_name, "
+        "d.specialization, dep.name AS department "
+        "FROM appointments a "
+        "JOIN patients p ON p.id = a.patient_id "
+        "JOIN doctors d ON d.id = a.doctor_id "
+        "JOIN departments dep ON dep.id = d.department_id "
+        "WHERE a.booking_id = %s AND a.patient_id = %s",
+        (booking_id, session["user_id"])
+    )
+
+    appointment = cur.fetchone()
+    cur.close()
+
+    if appointment is None:
+        abort(404)
+
+    appointment["time_label"] = time_label(
+        appointment["appointment_time"]
+    )
+
+    # QR contains only the booking ID, not personal information.
+    qr = qrcode.make(
+        f"CareWell Hospital Appointment: {appointment['booking_id']}"
+    )
+
+    buffer = BytesIO()
+    qr.save(buffer, format="PNG")
+
+    qr_image = base64.b64encode(
+        buffer.getvalue()
+    ).decode("utf-8")
+
+    return render_template(
+        "receipt.html",
+        a=appointment,
+        qr_image=qr_image
+    )

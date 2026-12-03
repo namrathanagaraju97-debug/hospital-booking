@@ -13,6 +13,12 @@
 
   <header class="site-header">
     <a class="brand" href="{{ url_for('main.index') }}">🏥 CareWell Hospital</a>
+    <button type="button"
+        id="senior-mode-toggle"
+        class="senior-toggle"
+        aria-pressed="false">
+  Senior Mode: Off
+</button>
     <nav>
      <a href="{{ url_for('doctors.doctor_list') }}">Find Doctors</a>
      <a href="{{ url_for('guest.find_appointment') }}">Find My Appointment</a>
@@ -35,8 +41,7 @@
           <button type="submit" class="btn btn-outline">Logout</button>
         </form>
       {% else %}
-        <a href="{{ url_for('doctor_portal.login') }}">For Doctors</a>
-        <a href="{{ url_for('auth.login') }}">Login</a>
+        <a href="{{ url_for('main.login_options') }}">Login</a>
         <a class="btn" href="{{ url_for('auth.register') }}">Register</a>
       {% endif %}
     </nav>
@@ -61,5 +66,26 @@
     <p>Privacy notice: we collect only the details needed to book your appointment and never share them publicly.</p>
     <p>© 2026 CareWell Hospital (student project)</p>
   </footer>
+  <script>
+  const seniorToggle = document.getElementById('senior-mode-toggle');
+
+  function updateSeniorMode(enabled) {
+    document.body.classList.toggle('senior-mode', enabled);
+    seniorToggle.setAttribute('aria-pressed', String(enabled));
+    seniorToggle.textContent = enabled
+      ? 'Senior Mode: On'
+      : 'Senior Mode: Off';
+
+    localStorage.setItem('carewell-senior-mode', enabled ? 'on' : 'off');
+  }
+
+  const savedMode = localStorage.getItem('carewell-senior-mode');
+  updateSeniorMode(savedMode === 'on');
+
+  seniorToggle.addEventListener('click', function () {
+    const enabled = !document.body.classList.contains('senior-mode');
+    updateSeniorMode(enabled);
+  });
+</script>
 </body>
 </html>

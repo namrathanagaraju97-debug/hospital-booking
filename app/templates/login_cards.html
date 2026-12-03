@@ -1,0 +1,19 @@
+<div class="role-grid">
+  <a class="role-card" href="{{ url_for('auth.login') }}">
+    <div class="role-icon">🧑</div>
+    <h2>Patient login</h2>
+    <p>See and manage your appointments.</p>
+  </a>
+  <a class="role-card" href="{{ url_for('doctor_portal.login') }}">
+    <div class="role-icon">🩺</div>
+    <h2>Doctor login</h2>
+    <p>View your patients and your schedule.</p>
+  </a>
+  <a class="role-card" href="{{ url_for('admin.login') }}">
+    <div class="role-icon">🛠️</div>
+    <h2>Admin login</h2>
+    <p>Hospital staff: doctors, patients and reports.</p>
+  </a>
+</div>
+<p class="center">New here? <a href="{{ url_for('auth.register') }}">Create an account</a>
+   or <a href="{{ url_for('doctors.doctor_list') }}">book as a guest</a>, no account needed.</p>
