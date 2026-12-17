@@ -29,8 +29,8 @@ The system provides separate modules for patients, doctors and administrators to
 - Guest appointment booking
 - View, cancel and reschedule appointments
 - Edit patient profile
-- QR code appointment receipts
-- Senior Mode interface
+- QR code appointment receipt
+- Senior Mode interfac
 
 ### Doctor Module
 - Doctor login and dashboard
